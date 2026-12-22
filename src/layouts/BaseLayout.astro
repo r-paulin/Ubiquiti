@@ -10,7 +10,9 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const favicon = `${import.meta.env.BASE_URL}favicon.svg`;
+const faviconPng = `${import.meta.env.BASE_URL}favicon-96x96.png`;
+const faviconIco = `${import.meta.env.BASE_URL}favicon.ico`;
+const appleTouchIcon = `${import.meta.env.BASE_URL}apple-touch-icon.png`;
 ---
 
 <!doctype html>
@@ -21,7 +23,9 @@ const favicon = `${import.meta.env.BASE_URL}favicon.svg`;
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <meta name="theme-color" content="#cff745" />
-    <link rel="icon" type="image/svg+xml" href={favicon} />
+    <link rel="icon" type="image/png" href={faviconPng} sizes="96x96" />
+    <link rel="shortcut icon" href={faviconIco} />
+    <link rel="apple-touch-icon" sizes="180x180" href={appleTouchIcon} />
     <link rel="preload" href={regularUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={semiboldUrl} as="font" type="font/woff2" crossorigin />
     <noscript>
