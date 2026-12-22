@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'slides'>;
+  index: number;
+  total: number;
+}
+
+const { entry, index, total } = Astro.props;
+const { Content } = await render(entry);
+const slug = entry.id.replace(/^\d+-/, '').replace(/\.md$/, '');
+const { title, section, asset } = entry.data;
+const pad = (n: number) => String(n).padStart(2, '0');
+const counter = `${pad(index + 1)} / ${pad(total)}`;
+const videoSrc =
+  asset?.kind === 'video' ? `${import.meta.env.BASE_URL}videos/${asset.file}` : null;
+---
+
+<article
+  class:list={['slide', !asset && 'slide--no-asset']}
+  data-slide
+  data-slug={slug}
+  data-index={index}
+  data-active={index === 0 ? true : undefined}
+  aria-labelledby={`slide-title-${slug}`}
+>
+  <div class="slide__grid">
+    <div class="slide__text">
+      <p class="slide__eyebrow">{section ? `${section} · ${counter}` : counter}</p>
+      <h1 id={`slide-title-${slug}`} class="slide__title">
+        {title}
+      </h1>
+      <div class="slide__rich">
+        <Content />
+      </div>
+    </div>
+
+    {
+      asset && (
+        <figure class="slide__media">
+          {asset.kind === 'image' ? (
+            <Image
+              class:list={['slide__asset', asset.fit === 'contain' && 'is-contain']}
+              src={asset.src}
+              alt={asset.alt}
+              widths={[640, 1024, 1600]}
+              sizes="(min-width: 701px) 44vw, 92vw"
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchpriority={index === 0 ? 'high' : 'auto'}
+            />
+          ) : (
+            <video
+              class="slide__asset"
+              src={videoSrc}
+              poster={asset.poster?.src}
+              data-video-mode={asset.mode}
+              preload="none"
+              aria-label={asset.alt}
+              {...(asset.mode === 'ambient'
+                ? { muted: true, loop: true, playsinline: true }
+                : { controls: true })}
+            />
+          )}
+          <figcaption class="sr-only">{asset.alt}</figcaption>
+        </figure>
+      )
+    }
+  </div>
+</article>

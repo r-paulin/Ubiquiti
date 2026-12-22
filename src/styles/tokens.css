@@ -1,0 +1,83 @@
+/* Design tokens carried over from reinis.xyz (Layout.css :root). */
+:root {
+  --yellow-10: oklch(98.54% 0.0291 98.5);
+  --yellow-20: oklch(92.98% 0.1336 98.3);
+  --yellow-30: oklch(86.06% 0.1731 91.9);
+  --yellow-40: oklch(58.94% 0.1173 92.1);
+  --green-10: oklch(96.4% 0.0349 119.3);
+  --green-20: oklch(91.7% 0.1988 121.6);
+  --green-30: oklch(66.22% 0.1493 136.5);
+  --green-40: oklch(33.69% 0.0767 151.6);
+
+  --grey-000: oklch(99.11% 0 0);
+  --grey-100: oklch(96.12% 0 0);
+  --grey-300: oklch(77.63% 0 0);
+  --grey-500: oklch(58.97% 0 0);
+  --grey-700: oklch(40.54% 0 0);
+  --grey-900: oklch(21.78% 0 0);
+  --grey-alpha-000: oklch(0% 0 0 / 0.0117647);
+  --grey-alpha-100: oklch(0% 0 0 / 0.0509804);
+  --grey-alpha-200: oklch(0% 0 0 / 0.117647);
+  --grey-alpha-300: oklch(0% 0 0 / 0.286275);
+  --grey-alpha-500: oklch(8.52% 0.0384 274.6 / 0.388235);
+  --grey-alpha-700: oklch(8.97% 0.0173 282.4 / 0.65098);
+  --grey-alpha-900: oklch(8.6% 0.0056 285.2 / 0.878431);
+
+  --font-family-sans: Allo, Helvetica, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --text-3xl: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-body-m: 1.125rem;
+  --leading-3xl: 2.25rem;
+  --leading-2xl: 2rem;
+  --leading-xl: 1.75rem;
+  --leading-body: 1.5;
+  --tracking-tight: -0.01em;
+
+  --space-04: 0.25rem;
+  --space-08: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+
+  --shadow-soft:
+    0 1px 1px oklch(21.8% 0.002 285 / 0.1),
+    0 2px 1px oklch(21.8% 0.002 285 / 0.06),
+    0 3px 1px oklch(21.8% 0.002 285 / 0.02);
+
+  /* Motion (subset of reinis.xyz --motion-* tokens) */
+  --motion-duration-sm: 0.2s;
+  --motion-duration-md: 0.3s;
+  --motion-duration-lg: 0.4s;
+  --motion-duration-xl: 0.5s;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-spring-smooth: cubic-bezier(0.2, 0, 0, 1);
+  --motion-spring-smooth-duration: 0.49s;
+  --motion-distance-lg: 2rem;
+  --motion-scale-sm: 0.97;
+  --motion-sheet-enter-duration: var(--motion-duration-lg);
+  --special-scrim: oklch(0% 0 0 / 0.28);
+
+  /* Presentation chrome */
+  --accent: var(--green-30);
+  --accent-dark: var(--green-40);
+  --stage-margin: var(--space-16);
+  --home-radius: 2rem;
+  --header-h: 4.75rem;
+  --footer-h: 4.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-spring-smooth-duration: 0.1s;
+    --motion-sheet-enter-duration: 0.1s;
+    --motion-distance-lg: 0rem;
+  }
+}

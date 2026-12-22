@@ -1,0 +1,380 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button } from '@base-ui/react/button';
+import { Drawer } from '@base-ui/react/drawer';
+import { Progress } from '@base-ui/react/progress';
+import { Tooltip } from '@base-ui/react/tooltip';
+
+export interface SlideMeta {
+  slug: string;
+  title: string;
+}
+
+interface Props {
+  slides: SlideMeta[];
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+function ListIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M8.5 7h11M8.5 12h11M8.5 17h11"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <circle cx="4.4" cy="7" r="1.3" fill="currentColor" />
+      <circle cx="4.4" cy="12" r="1.3" fill="currentColor" />
+      <circle cx="4.4" cy="17" r="1.3" fill="currentColor" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M6 6l12 12M18 6L6 18"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function ChevronLeft() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M14.5 5.5 8 12l6.5 6.5"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ChevronRight() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M9.5 5.5 16 12l-6.5 6.5"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function indexFromHash(slides: SlideMeta[]): number {
+  const slug = decodeURIComponent(location.hash.replace(/^#\/?/, '').split(/[?#]/)[0] ?? '');
+  const found = slides.findIndex((s) => s.slug === slug);
+  return found >= 0 ? found : 0;
+}
+
+export default function DeckControls({ slides }: Props) {
+  const total = slides.length;
+  const [index, setIndex] = useState(0);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const indexRef = useRef(0);
+  const tocListRef = useRef<HTMLOListElement | null>(null);
+  const firstSyncRef = useRef(true);
+
+  const clampIndex = useCallback((value: number) => Math.max(0, Math.min(total - 1, value)), [total]);
+
+  const goTo = useCallback(
+    (next: number) => {
+      const target = clampIndex(next);
+      indexRef.current = target;
+      setIndex(target);
+    },
+    [clampIndex],
+  );
+
+  /** Reflects state onto the server-rendered slides: visibility + video play/pause. */
+  const syncDom = useCallback((active: number) => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-slide]'));
+    sections.forEach((section, i) => {
+      if (i === active) section.setAttribute('data-active', '');
+      else section.removeAttribute('data-active');
+
+      const video = section.querySelector<HTMLVideoElement>('video');
+      if (!video) return;
+      if (i === active) {
+        if (video.dataset.videoMode === 'ambient') {
+          video.play().catch(() => {
+            /* Autoplay can be rejected (e.g. data-saver); poster stays visible. */
+          });
+        }
+      } else {
+        video.pause();
+        if (video.dataset.videoMode === 'ambient') {
+          try {
+            video.currentTime = 0;
+          } catch {
+            /* Not ready yet — harmless. */
+          }
+        }
+      }
+    });
+    document.documentElement.dataset.slideIndex = String(active);
+  }, []);
+
+  // Initial slide comes from the pre-paint boot script / URL hash; then
+  // keep React state in step with browser Back/Forward.
+  useEffect(() => {
+    const boot = Number(document.documentElement.dataset.slideIndex);
+    const initial =
+      document.documentElement.dataset.deck && Number.isFinite(boot)
+        ? clampIndex(boot)
+        : indexFromHash(slides);
+    syncDom(initial);
+    goTo(initial);
+
+    const onPopState = () => goTo(indexFromHash(slides));
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('hashchange', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('hashchange', onPopState);
+    };
+  }, [clampIndex, goTo, slides, syncDom]);
+
+  // Keep the DOM, videos and URL hash in step with the active slide.
+  // The very first run is skipped for the hash write (mount effect above
+  // already synced the correct slide) to avoid duplicate history entries.
+  useEffect(() => {
+    indexRef.current = index;
+    syncDom(index);
+    if (firstSyncRef.current) {
+      firstSyncRef.current = false;
+      return;
+    }
+    const slug = slides[index]?.slug;
+    if (slug) {
+      const target = `#/${slug}`;
+      if (location.hash !== target) history.pushState(null, '', target);
+    }
+  }, [index, slides, syncDom]);
+
+  // Keyboard navigation. Ignored while the drawer is open, while a
+  // modifier is held, or when focus is in a video/form control.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (drawerOpen || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('video, input, textarea, select, [contenteditable="true"]')) return;
+
+      const current = indexRef.current;
+      if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+        event.preventDefault();
+        goTo(current + 1);
+      } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+        event.preventDefault();
+        goTo(current - 1);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        goTo(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        goTo(total - 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen, goTo, total]);
+
+  // Touch swipe on the slide area (not on links/buttons/video controls).
+  useEffect(() => {
+    let start: { x: number; y: number } | null = null;
+
+    const onStart = (event: TouchEvent) => {
+      if (drawerOpen) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('video, a, button, input, textarea, select')) return;
+      const touch = event.changedTouches[0];
+      if (touch) start = { x: touch.clientX, y: touch.clientY };
+    };
+
+    const onEnd = (event: TouchEvent) => {
+      const from = start;
+      start = null;
+      if (drawerOpen || !from) return;
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - from.x;
+      const dy = touch.clientY - from.y;
+      if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        goTo(indexRef.current + (dx < 0 ? 1 : -1));
+      }
+    };
+
+    window.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchend', onEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onStart);
+      window.removeEventListener('touchend', onEnd);
+    };
+  }, [drawerOpen, goTo]);
+
+  // Preload the next slide's image (videos only show their poster until active).
+  useEffect(() => {
+    const sections = document.querySelectorAll<HTMLElement>('[data-slide]');
+    const nextImage = sections[index + 1]?.querySelector('img');
+    if (nextImage?.src) {
+      const preload = new Image();
+      preload.src = nextImage.src;
+    }
+  }, [index]);
+
+  // Centre the active TOC item when the drawer opens (40+ items scroll).
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const frame = requestAnimationFrame(() => {
+      const list = tocListRef.current;
+      const active = list?.querySelector<HTMLElement>('[aria-current="true"]');
+      if (!list || !active) return;
+      const listRect = list.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      list.scrollTop +=
+        activeRect.top - listRect.top - list.clientHeight / 2 + activeRect.height / 2;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [drawerOpen, index]);
+
+  const percent = total > 0 ? ((index + 1) / total) * 100 : 0;
+  const canPrev = index > 0;
+  const canNext = index < total - 1;
+
+  return (
+    <>
+      <Drawer.Root open={drawerOpen} onOpenChange={setDrawerOpen} swipeDirection="right">
+        <header className="deck-chrome deck-header">
+          <Drawer.Trigger className="deck-menu-btn" aria-label="Open table of contents">
+            <ListIcon />
+            <span>Menu</span>
+          </Drawer.Trigger>
+        </header>
+
+        <Drawer.Portal>
+          <Drawer.Backdrop className="drawer-backdrop" />
+          <Drawer.Viewport className="drawer-viewport">
+            <Drawer.Popup className="drawer-popup">
+              <Drawer.Content className="drawer-content">
+                <div className="drawer-head">
+                  <Drawer.Title className="drawer-title">Slides</Drawer.Title>
+                  <Drawer.Close className="drawer-close" aria-label="Close table of contents">
+                    <CloseIcon />
+                  </Drawer.Close>
+                </div>
+                <Drawer.Description className="sr-only">
+                  Table of contents. Choose a slide to jump to it.
+                </Drawer.Description>
+                <ol className="toc-list" ref={tocListRef}>
+                  {slides.map((slide, i) => (
+                    <li key={slide.slug}>
+                      <Button
+                        type="button"
+                        className={`toc-item${i === index ? ' is-active' : ''}`}
+                        aria-current={i === index ? 'true' : undefined}
+                        onClick={() => {
+                          goTo(i);
+                          setDrawerOpen(false);
+                        }}
+                      >
+                        <span className="toc-item__num">{pad(i + 1)}</span>
+                        <span className="toc-item__title">{slide.title}</span>
+                      </Button>
+                    </li>
+                  ))}
+                </ol>
+                <p className="drawer-foot" aria-hidden="true">
+                  {pad(index + 1)} / {pad(total)}
+                </p>
+              </Drawer.Content>
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>
+
+      <footer className="deck-chrome deck-footer">
+        <Tooltip.Provider delay={600}>
+          <Progress.Root
+            className="deck-progress"
+            value={percent}
+            aria-label="Presentation progress"
+            getAriaValueText={() => `Slide ${index + 1} of ${total}`}
+          >
+            <Progress.Track className="deck-progress__track">
+              <Progress.Indicator className="deck-progress__indicator" />
+            </Progress.Track>
+          </Progress.Root>
+
+          <span className="deck-counter" aria-hidden="true">
+            {pad(index + 1)} / {pad(total)}
+          </span>
+
+          <div className="deck-nav">
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                render={
+                  <Button
+                    type="button"
+                    className="deck-nav-btn"
+                    aria-label="Previous slide"
+                    disabled={!canPrev}
+                    onClick={() => goTo(index - 1)}
+                  >
+                    <ChevronLeft />
+                  </Button>
+                }
+              />
+              <Tooltip.Portal>
+                <Tooltip.Positioner side="top" sideOffset={8}>
+                  <Tooltip.Popup className="deck-tooltip">
+                    Previous slide
+                    <Tooltip.Arrow className="deck-tooltip__arrow" />
+                  </Tooltip.Popup>
+                </Tooltip.Positioner>
+              </Tooltip.Portal>
+            </Tooltip.Root>
+
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                render={
+                  <Button
+                    type="button"
+                    className="deck-nav-btn"
+                    aria-label="Next slide"
+                    disabled={!canNext}
+                    onClick={() => goTo(index + 1)}
+                  >
+                    <ChevronRight />
+                  </Button>
+                }
+              />
+              <Tooltip.Portal>
+                <Tooltip.Positioner side="top" sideOffset={8}>
+                  <Tooltip.Popup className="deck-tooltip">
+                    Next slide
+                    <Tooltip.Arrow className="deck-tooltip__arrow" />
+                  </Tooltip.Popup>
+                </Tooltip.Positioner>
+              </Tooltip.Portal>
+            </Tooltip.Root>
+          </div>
+        </Tooltip.Provider>
+      </footer>
+
+      <p className="sr-only" aria-live="polite">
+        {slides[index] ? `Slide ${index + 1} of ${total}: ${slides[index].title}` : ''}
+      </p>
+    </>
+  );
+}

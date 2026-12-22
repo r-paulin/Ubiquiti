@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Slide from '../components/Slide.astro';
+import DeckControls from '../components/DeckControls.tsx';
+
+const entries = (await getCollection('slides')).sort((a, b) => a.data.order - b.data.order);
+
+const seenOrders = new Set<number>();
+for (const entry of entries) {
+  if (seenOrders.has(entry.data.order)) {
+    throw new Error(`Duplicate slide order ${entry.data.order} (${entry.id})`);
+  }
+  seenOrders.add(entry.data.order);
+}
+
+const slugOf = (id: string) => id.replace(/^\d+-/, '').replace(/\.md$/, '');
+const meta = entries.map((entry) => ({ slug: slugOf(entry.id), title: entry.data.title }));
+if (new Set(meta.map((s) => s.slug)).size !== meta.length) {
+  throw new Error('Duplicate slide slug — check file names in src/content/slides/');
+}
+---
+
+<BaseLayout
+  title="Ubiquiti — Presentation"
+  description="A presentation deck on Ubiquiti: UniFi, networking, Wi-Fi, switching, routing and deployment — built with Astro and Base UI."
+>
+  <div class="stage" id="stage">
+    <DeckControls client:load slides={meta} />
+    <main class="slides">
+      {
+        entries.map((entry, i) => (
+          <Slide entry={entry} index={i} total={entries.length} />
+        ))
+      }
+    </main>
+  </div>
+
+  <!--
+    Pre-paint boot: runs before first paint, activates the deep-linked
+    (or first) slide and enables deck mode so inactive slides stay hidden.
+    The React island reads dataset.slideIndex to initialise its state.
+  -->
+  <script is:inline>
+    (function () {
+      var slug = decodeURIComponent(
+        location.hash.replace(/^#\/?/, '').split(/[?#]/)[0] || ''
+      );
+      var sections = Array.prototype.slice.call(
+        document.querySelectorAll('[data-slide]')
+      );
+      var idx = sections.findIndex(function (s) {
+        return s.dataset.slug === slug;
+      });
+      if (idx < 0) idx = 0;
+      document.documentElement.dataset.deck = 'ready';
+      document.documentElement.dataset.slideIndex = String(idx);
+      sections.forEach(function (s, i) {
+        if (i === idx) s.setAttribute('data-active', '');
+        else s.removeAttribute('data-active');
+      });
+    })();
+  </script>
+</BaseLayout>

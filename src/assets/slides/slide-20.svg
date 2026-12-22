@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1200" width="1000" height="1200">
+  <defs>
+    <linearGradient id="g20" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10231f"/>
+      <stop offset="1" stop-color="#65a30d"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="1200" fill="url(#g20)"/>
+  <circle cx="850" cy="150" r="260" fill="white" fill-opacity="0.06"/>
+  <circle cx="120" cy="1020" r="320" fill="white" fill-opacity="0.05"/>
+  <g fill="none" stroke="white" stroke-opacity="0.5" stroke-width="10" stroke-linecap="round">
+    <path d="M 380 520 A 170 170 0 0 1 620 520"/>
+    <path d="M 335 600 A 240 240 0 0 1 665 600"/>
+    <path d="M 290 680 A 310 310 0 0 1 710 680"/>
+  </g>
+  <circle cx="500" cy="700" r="26" fill="#cff745"/>
+  <line x1="500" y1="430" x2="841" y2="1046" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="118" y2="733" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="285" y2="987" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="496" y2="906" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="720" y2="913" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="787" y2="670" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="590" y2="1099" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="615" y2="677" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="806" y2="1105" stroke="white" stroke-opacity="0.25" stroke-width="3"/>
+  <circle cx="841" cy="1046" r="10" fill="white" fill-opacity="0.75"/><circle cx="118" cy="733" r="10" fill="white" fill-opacity="0.75"/><circle cx="285" cy="987" r="10" fill="white" fill-opacity="0.75"/><circle cx="496" cy="906" r="10" fill="white" fill-opacity="0.75"/><circle cx="720" cy="913" r="10" fill="white" fill-opacity="0.75"/>
+  <text x="72" y="118" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="8" fill="white" fill-opacity="0.85">HARDWARE</text>
+  <text x="92" y="1120" font-family="Helvetica, Arial, sans-serif" font-size="300" font-weight="700" fill="white" fill-opacity="0.14">20</text>
+  <text x="72" y="1180" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="white" fill-opacity="0.65">Placeholder artwork — replace with final asset</text>
+</svg>

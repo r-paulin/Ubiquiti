@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1200" width="1000" height="1200">
+  <defs>
+    <linearGradient id="g7" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16283f"/>
+      <stop offset="1" stop-color="#2f7d5a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="1200" fill="url(#g7)"/>
+  <circle cx="850" cy="150" r="260" fill="white" fill-opacity="0.06"/>
+  <circle cx="120" cy="1020" r="320" fill="white" fill-opacity="0.05"/>
+  <g fill="none" stroke="white" stroke-opacity="0.5" stroke-width="10" stroke-linecap="round">
+    <path d="M 380 520 A 170 170 0 0 1 620 520"/>
+    <path d="M 335 600 A 240 240 0 0 1 665 600"/>
+    <path d="M 290 680 A 310 310 0 0 1 710 680"/>
+  </g>
+  <circle cx="500" cy="700" r="26" fill="#cff745"/>
+  <line x1="500" y1="430" x2="902" y2="647" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="690" y2="862" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="871" y2="823" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="852" y2="700" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="916" y2="826" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="234" y2="793" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="610" y2="637" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="405" y2="626" stroke="white" stroke-opacity="0.25" stroke-width="3"/><line x1="500" y1="430" x2="138" y2="705" stroke="white" stroke-opacity="0.25" stroke-width="3"/>
+  <circle cx="902" cy="647" r="10" fill="white" fill-opacity="0.75"/><circle cx="690" cy="862" r="10" fill="white" fill-opacity="0.75"/><circle cx="871" cy="823" r="10" fill="white" fill-opacity="0.75"/><circle cx="852" cy="700" r="10" fill="white" fill-opacity="0.75"/><circle cx="916" cy="826" r="10" fill="white" fill-opacity="0.75"/>
+  <text x="72" y="118" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="8" fill="white" fill-opacity="0.85">THE PLATFORM</text>
+  <text x="92" y="1120" font-family="Helvetica, Arial, sans-serif" font-size="300" font-weight="700" fill="white" fill-opacity="0.14">07</text>
+  <text x="72" y="1180" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="white" fill-opacity="0.65">Placeholder artwork — replace with final asset</text>
+</svg>
