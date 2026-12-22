@@ -358,7 +358,9 @@ video.slide__asset {
 
 .deck-footer {
   position: absolute;
-  z-index: 40;
+  /* Above the drawer portal so the progress strip stays visible
+     when the drawer is open; list content scrolls behind it. */
+  z-index: 90;
   left: 0;
   right: 0;
   bottom: 0;
@@ -500,13 +502,21 @@ video.slide__asset {
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  padding: var(--pad);
+  /* No top/bottom padding: list flows full-height behind the
+     fixed close button (top) and the progress strip (bottom). */
+  padding: 0 var(--pad);
 }
 
 .toc-list {
   list-style: none;
-  margin: calc(var(--btn-size) + 1.8125rem) 0 0;
-  padding: 0;
+  margin: 0;
+  /* Scroll padding (inside the flowing list, not on drawer-content):
+     first item rests below the fixed close button, last item rests
+     above the progress strip; scrolling passes behind both. */
+  padding:
+    calc(var(--pad) + var(--btn-size) + 1.8125rem)
+    0
+    calc(var(--pad) + var(--progress-h));
   flex: 1;
   min-height: 0;
   overflow-y: auto;
