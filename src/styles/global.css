@@ -119,7 +119,7 @@ html:not([data-deck]) .slide {
   display: grid;
   grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
   gap: clamp(1.5rem, 4.2vw, 3.375rem);
-  padding: var(--pad) var(--pad) calc(var(--pad) + var(--progress-h));
+  padding: 0 var(--pad);
 }
 
 .slide--no-asset .slide__grid {
@@ -127,12 +127,21 @@ html:not([data-deck]) .slide {
 }
 
 .slide__text {
-  /* Clears the persistent menu button (56px) + 32px gap, per Figma. */
+  /* Full-height scroll column with no top/bottom padding on the grid:
+     content scrolls behind the menu button and the progress strip.
+     Inner padding keeps first/last lines clearable — never cut off. */
   max-width: 34.375rem;
-  margin-top: calc(var(--btn-size) + var(--space-32));
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  padding:
+    calc(var(--pad) + var(--btn-size) + var(--space-32))
+    0
+    calc(var(--pad) + var(--progress-h));
+}
+
+.slide__text::-webkit-scrollbar {
+  display: none;
 }
 
 .slide__title {
@@ -252,7 +261,7 @@ html:not([data-deck]) .slide {
 /* ---------- Asset (flat, 20px radius, per Figma) ---------- */
 
 .slide__media {
-  margin: 0;
+  margin: var(--pad) 0 calc(var(--pad) + var(--progress-h));
   justify-self: end;
   width: 100%;
   max-width: 35.25rem;
@@ -282,7 +291,7 @@ video.slide__asset {
 /* ---------- Persistent menu button (morphs menu_open <-> close) ---------- */
 
 .deck-menu-btn {
-  position: fixed;
+  position: absolute;
   z-index: 80;
   top: var(--pad);
   left: var(--pad);
@@ -372,8 +381,19 @@ video.slide__asset {
   display: block;
   height: 100%;
   border-radius: 0 999px 999px 0;
-  background: linear-gradient(to left, var(--accent-from), var(--accent-to));
+  background: linear-gradient(to left, var(--accent-from), var(--accent-to), var(--accent-from));
+  background-size: 200% 100%;
+  animation: progress-gradient 3.2s ease-in-out infinite alternate;
   transition: width var(--motion-spring-smooth-duration) var(--motion-spring-smooth);
+}
+
+@keyframes progress-gradient {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
 }
 
 .deck-nav {
@@ -414,9 +434,15 @@ video.slide__asset {
   transform: scale(var(--motion-scale-sm));
 }
 
+/* Disabled (first/last slide): same --fill background as the enabled
+   button; only the icon drops to Grey/500 (#7d7d7d). */
 .deck-nav-btn:disabled {
-  opacity: 0.35;
+  opacity: 1;
   cursor: default;
+}
+
+.deck-nav-btn:disabled img {
+  opacity: 0.5;
 }
 
 /* ---------- Drawer (full-height flush panel, 475px @1280, per Figma) ---------- */
@@ -484,10 +510,14 @@ video.slide__asset {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
+}
+
+.toc-list::-webkit-scrollbar {
+  display: none;
 }
 
 .toc-item {
@@ -557,7 +587,11 @@ video.slide__asset {
   }
 
   .slide__text {
-    margin-top: calc(var(--btn-size) + var(--space-24));
+    padding-top: calc(var(--pad) + var(--btn-size) + var(--space-24));
+  }
+
+  .slide__media {
+    margin-top: 0;
   }
 
   .slide__title {
@@ -579,6 +613,10 @@ video.slide__asset {
   .deck-menu-btn,
   .menu-icon__layer {
     transition-duration: 0.01ms;
+  }
+
+  .deck-progress__indicator {
+    animation: none;
   }
 }
 
