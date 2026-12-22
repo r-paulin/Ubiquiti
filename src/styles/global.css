@@ -358,9 +358,10 @@ video.slide__asset {
 
 .deck-footer {
   position: absolute;
-  /* Above the drawer portal so the progress strip stays visible
-     when the drawer is open; list content scrolls behind it. */
-  z-index: 90;
+  /* Above the slides (incl. WAAPI z-index 2 during push transitions)
+     but below the drawer portal (z-index 60): the drawer covers the
+     progress strip while open. */
+  z-index: 40;
   left: 0;
   right: 0;
   bottom: 0;
@@ -451,6 +452,7 @@ video.slide__asset {
 
 .drawer-backdrop {
   position: fixed;
+  z-index: 60;
   inset: 0;
   background: var(--scrim);
   opacity: 1;
@@ -464,6 +466,7 @@ video.slide__asset {
 
 .drawer-viewport {
   position: fixed;
+  z-index: 60;
   inset: 0;
   display: flex;
   pointer-events: none;
