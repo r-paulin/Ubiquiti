@@ -1,4 +1,5 @@
-/* Design tokens carried over from reinis.xyz (Layout.css :root). */
+/* Design tokens carried over from reinis.xyz (Layout.css :root),
+   plus exact values from the Figma slide/drawer frames. */
 :root {
   --yellow-10: oklch(98.54% 0.0291 98.5);
   --yellow-20: oklch(92.98% 0.1336 98.3);
@@ -22,6 +23,15 @@
   --grey-alpha-500: oklch(8.52% 0.0384 274.6 / 0.388235);
   --grey-alpha-700: oklch(8.97% 0.0173 282.4 / 0.65098);
   --grey-alpha-900: oklch(8.6% 0.0056 285.2 / 0.878431);
+
+  /* Exact Figma values (Grey/900, Grey/700, Grey/500, Grey/100, Grey/000) */
+  --ink: #1a1a1a;
+  --body-ink: #494949;
+  --muted: #7d7d7d;
+  --fill: #f2f2f2;
+  --panel: #fcfcfc;
+  --accent-from: #cff745;
+  --accent-to: #e0f792;
 
   --font-family-sans: Allo, Helvetica, sans-serif;
   --font-weight-regular: 400;
@@ -60,24 +70,20 @@
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --motion-spring-smooth: cubic-bezier(0.2, 0, 0, 1);
   --motion-spring-smooth-duration: 0.49s;
-  --motion-distance-lg: 2rem;
   --motion-scale-sm: 0.97;
   --motion-sheet-enter-duration: var(--motion-duration-lg);
-  --special-scrim: oklch(0% 0 0 / 0.28);
 
-  /* Presentation chrome */
-  --accent: var(--green-30);
-  --accent-dark: var(--green-40);
-  --stage-margin: var(--space-16);
-  --home-radius: 2rem;
-  --header-h: 4.75rem;
-  --footer-h: 4.75rem;
+  /* Figma frame metrics (1280px canvas): 56px inset, 56px buttons, 20px progress */
+  --scrim: rgb(2 2 2 / 0.17);
+  --pad: clamp(1rem, 4.375vw, 3.5rem);
+  --btn-size: 3.5rem;
+  --progress-h: 1.25rem;
+  --nav-inset: clamp(1rem, 3.125vw, 2.5rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-spring-smooth-duration: 0.1s;
     --motion-sheet-enter-duration: 0.1s;
-    --motion-distance-lg: 0rem;
   }
 }

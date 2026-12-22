@@ -9,12 +9,10 @@ interface Props {
   total: number;
 }
 
-const { entry, index, total } = Astro.props;
+const { entry, index } = Astro.props;
 const { Content } = await render(entry);
 const slug = entry.id.replace(/^\d+-/, '').replace(/\.md$/, '');
-const { title, section, asset } = entry.data;
-const pad = (n: number) => String(n).padStart(2, '0');
-const counter = `${pad(index + 1)} / ${pad(total)}`;
+const { title, asset } = entry.data;
 const videoSrc =
   asset?.kind === 'video' ? `${import.meta.env.BASE_URL}videos/${asset.file}` : null;
 ---
@@ -29,7 +27,6 @@ const videoSrc =
 >
   <div class="slide__grid">
     <div class="slide__text">
-      <p class="slide__eyebrow">{section ? `${section} · ${counter}` : counter}</p>
       <h1 id={`slide-title-${slug}`} class="slide__title">
         {title}
       </h1>

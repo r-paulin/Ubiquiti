@@ -34,8 +34,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--grey-100);
-  color: var(--grey-900);
+  background: #fff;
+  color: var(--ink);
   font-family: var(--font-family-sans);
   font-size: var(--text-body-m);
   line-height: var(--leading-body);
@@ -53,7 +53,7 @@ html[data-deck] body {
 }
 
 :focus-visible {
-  outline: 0.15625rem solid var(--grey-900);
+  outline: 0.15625rem solid var(--ink);
   outline-offset: 0.1875rem;
 }
 
@@ -69,24 +69,22 @@ html[data-deck] body {
   border: 0;
 }
 
-/* ---------- Stage ---------- */
+/* ---------- Stage (full-bleed white slide, per Figma frame) ---------- */
 
 .stage {
   position: relative;
-  margin: var(--stage-margin);
-  height: calc(100dvh - var(--stage-margin) * 2);
-  background: var(--grey-000);
-  border: 0.5px solid var(--grey-alpha-100);
-  border-radius: var(--home-radius);
+  height: 100dvh;
+  background: #fff;
   overflow: hidden;
 }
 
 html:not([data-deck]) .stage {
   height: auto;
-  min-height: calc(100dvh - var(--stage-margin) * 2);
+  min-height: 100dvh;
 }
 
 .slides {
+  position: relative;
   height: 100%;
 }
 
@@ -96,83 +94,64 @@ html:not([data-deck]) .slides {
 
 /* ---------- Slides ---------- */
 
-.slide {
-  position: relative;
-  height: 100%;
-}
-
+/* In deck mode slides are absolutely positioned so the outgoing and
+   incoming slides can sit side by side while the WAAPI transition
+   pushes one out and the next in. */
 html[data-deck] .slide {
+  position: absolute;
+  inset: 0;
   display: none;
 }
 
-html[data-deck] .slide[data-active] {
+html[data-deck] .slide[data-active],
+html[data-deck] .slide[data-leaving] {
   display: block;
-  animation: slide-in var(--motion-spring-smooth-duration) var(--motion-spring-smooth) both;
-}
-
-@keyframes slide-in {
-  from {
-    opacity: 0;
-    translate: 0 var(--motion-distance-lg);
-  }
-  to {
-    opacity: 1;
-    translate: none;
-  }
 }
 
 html:not([data-deck]) .slide {
-  height: auto;
-  min-height: calc(100dvh - var(--stage-margin) * 2);
+  position: relative;
+  min-height: 100dvh;
   border-bottom: 1px solid var(--grey-alpha-100);
 }
 
 .slide__grid {
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: var(--space-48);
-  padding:
-    calc(var(--header-h) + var(--space-16))
-    var(--space-48)
-    calc(var(--footer-h) + var(--space-16));
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4.2vw, 3.375rem);
+  padding: var(--pad) var(--pad) calc(var(--pad) + var(--progress-h));
 }
 
 .slide--no-asset .slide__grid {
-  grid-template-columns: minmax(0, 46rem);
+  grid-template-columns: minmax(0, 34.375rem);
 }
 
 .slide__text {
+  /* Clears the persistent menu button (56px) + 32px gap, per Figma. */
+  max-width: 34.375rem;
+  margin-top: calc(var(--btn-size) + var(--space-32));
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
-  padding-right: var(--space-08);
-}
-
-.slide__eyebrow {
-  margin: 0 0 var(--space-12);
-  font-size: 0.8125rem;
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--grey-500);
 }
 
 .slide__title {
   margin: 0 0 var(--space-24);
-  font-size: clamp(2.25rem, 3.4vw, 3.25rem);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.08;
+  line-height: 1.25;
   letter-spacing: var(--tracking-tight);
-  color: var(--grey-alpha-900);
+  color: var(--ink);
   text-wrap: balance;
 }
 
-/* Rich slide body (Markdown) */
+/* Rich slide body (Markdown) — Allo Medium 18px/1.5, #494949 */
 .slide__rich {
-  color: var(--grey-alpha-700);
-  font-size: var(--text-xl);
-  line-height: 1.65;
+  color: var(--body-ink);
+  font-size: var(--text-body-m);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+  letter-spacing: -0.1px;
   overflow-wrap: anywhere;
 }
 
@@ -181,11 +160,11 @@ html:not([data-deck]) .slide {
 }
 
 .slide__rich p {
-  margin: 0 0 1em;
+  margin: 0 0 0.89em;
 }
 
 .slide__rich strong {
-  color: var(--grey-900);
+  color: var(--ink);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -202,22 +181,22 @@ html:not([data-deck]) .slide {
 
 .slide__rich ul,
 .slide__rich ol {
-  margin: 0 0 1em;
+  margin: 0 0 0.89em;
   padding-left: 1.4em;
 }
 
 .slide__rich li {
-  padding-bottom: 0.35em;
+  padding-bottom: 0.45em;
 }
 
 .slide__rich li::marker {
-  color: var(--grey-500);
+  color: var(--body-ink);
 }
 
 .slide__rich h2,
 .slide__rich h3 {
-  color: var(--grey-900);
-  line-height: 1.2;
+  color: var(--ink);
+  line-height: 1.25;
   margin: 1.2em 0 0.5em;
 }
 
@@ -226,7 +205,7 @@ html:not([data-deck]) .slide {
 }
 
 .slide__rich h3 {
-  font-size: var(--text-xl);
+  font-size: var(--text-body-m);
 }
 
 .slide__rich code {
@@ -237,8 +216,8 @@ html:not([data-deck]) .slide {
 }
 
 .slide__rich pre {
-  background: var(--grey-900);
-  color: var(--grey-000);
+  background: var(--ink);
+  color: #fff;
   border-radius: 1rem;
   padding: var(--space-16) var(--space-24);
   overflow-x: auto;
@@ -260,26 +239,27 @@ html:not([data-deck]) .slide {
 }
 
 .slide__rich th {
-  color: var(--grey-900);
+  color: var(--ink);
   font-weight: var(--font-weight-semibold);
 }
 
 .slide__rich blockquote {
   margin: 0 0 1em;
   padding-left: var(--space-16);
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--accent-from);
 }
 
-/* ---------- Asset ---------- */
+/* ---------- Asset (flat, 20px radius, per Figma) ---------- */
 
 .slide__media {
   margin: 0;
+  justify-self: end;
+  width: 100%;
+  max-width: 35.25rem;
   min-height: 0;
   border-radius: 1.25rem;
   overflow: hidden;
-  background: var(--grey-alpha-100);
-  border: 0.5px solid var(--grey-alpha-100);
-  box-shadow: var(--shadow-soft);
+  background: var(--fill);
 }
 
 .slide__asset {
@@ -292,27 +272,80 @@ html:not([data-deck]) .slide {
 .slide__asset.is-contain {
   object-fit: contain;
   padding: var(--space-24);
-  background: var(--grey-000);
+  background: #fff;
 }
 
 video.slide__asset {
-  background: var(--grey-900);
+  background: var(--ink);
 }
 
-/* ---------- Deck chrome (React island) ---------- */
+/* ---------- Persistent menu button (morphs menu_open <-> close) ---------- */
 
-.deck-header {
-  position: absolute;
-  z-index: 40;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--header-h);
+.deck-menu-btn {
+  position: fixed;
+  z-index: 80;
+  top: var(--pad);
+  left: var(--pad);
+  width: var(--btn-size);
+  height: var(--btn-size);
+  padding: var(--space-12);
+  border: none;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink);
   display: flex;
   align-items: center;
-  padding-inline: var(--space-32);
-  pointer-events: none;
+  justify-content: center;
+  line-height: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-sm) var(--motion-ease-standard),
+    transform 0.1s var(--motion-ease-standard);
 }
+
+.deck-menu-btn:hover {
+  background: #e9e9e9;
+}
+
+.deck-menu-btn:active {
+  transform: scale(var(--motion-scale-sm));
+}
+
+.menu-icon {
+  position: relative;
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+
+.menu-icon__layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition:
+    opacity var(--motion-duration-md) var(--motion-ease-standard),
+    transform var(--motion-sheet-enter-duration) var(--motion-spring-smooth);
+}
+
+.menu-icon__layer--close {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.55);
+}
+
+.deck-menu-btn[data-popup-open] .menu-icon__layer--open,
+.deck-menu-btn[aria-expanded='true'] .menu-icon__layer--open {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.55);
+}
+
+.deck-menu-btn[data-popup-open] .menu-icon__layer--close,
+.deck-menu-btn[aria-expanded='true'] .menu-icon__layer--close {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+/* ---------- Progress strip + nav buttons (bottom edge, per Figma) ---------- */
 
 .deck-footer {
   position: absolute;
@@ -320,91 +353,46 @@ video.slide__asset {
   left: 0;
   right: 0;
   bottom: 0;
-  min-height: var(--footer-h);
-  display: flex;
-  align-items: center;
-  gap: var(--space-16);
-  padding: var(--space-16) var(--space-32);
+  height: var(--progress-h);
   pointer-events: none;
 }
 
-.deck-header > *,
-.deck-footer > * {
-  pointer-events: auto;
-}
-
-.deck-menu-btn,
-.deck-nav-btn,
-.drawer-close,
-.toc-item {
-  font: inherit;
-}
-
-.deck-menu-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.65rem 1.15rem;
-  border: none;
-  border-radius: 999px;
-  background: var(--grey-alpha-100);
-  color: var(--grey-900);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  transition:
-    background-color var(--motion-duration-sm) var(--motion-ease-standard),
-    transform var(--motion-duration-xs, 0.1s) var(--motion-ease-standard);
-}
-
-.deck-menu-btn:hover {
-  background: var(--grey-alpha-200);
-}
-
-.deck-menu-btn:active {
-  transform: scale(var(--motion-scale-sm));
-}
-
 .deck-progress {
-  flex: 1 1 auto;
-  min-width: 0;
+  height: 100%;
+  pointer-events: none;
 }
 
 .deck-progress__track {
-  height: 0.5rem;
-  border-radius: 999px;
+  height: 100%;
+  background: var(--fill);
   overflow: hidden;
-  background: var(--grey-alpha-200);
 }
 
 .deck-progress__indicator {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--accent);
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(to left, var(--accent-from), var(--accent-to));
   transition: width var(--motion-spring-smooth-duration) var(--motion-spring-smooth);
 }
 
-.deck-counter {
-  font-size: 0.9rem;
-  font-weight: var(--font-weight-medium);
-  color: var(--grey-700);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .deck-nav {
+  position: absolute;
+  right: var(--nav-inset);
+  bottom: calc(var(--progress-h) + 1.25rem);
   display: flex;
-  gap: var(--space-08);
+  gap: var(--space-16);
+  pointer-events: auto;
 }
 
 .deck-nav-btn {
-  width: 3.5rem;
-  height: 3.5rem;
-  padding: 0;
+  width: var(--btn-size);
+  height: var(--btn-size);
+  padding: var(--space-12);
   border: none;
   border-radius: 999px;
-  background: var(--grey-alpha-100);
-  color: var(--grey-900);
+  background: var(--fill);
+  color: var(--ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -418,7 +406,7 @@ video.slide__asset {
 }
 
 .deck-nav-btn:hover:not(:disabled) {
-  background: var(--grey-alpha-200);
+  background: #e9e9e9;
   translate: 0 -0.25rem;
 }
 
@@ -431,12 +419,12 @@ video.slide__asset {
   cursor: default;
 }
 
-/* ---------- Drawer (table of contents) ---------- */
+/* ---------- Drawer (full-height flush panel, 475px @1280, per Figma) ---------- */
 
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: var(--special-scrim);
+  background: var(--scrim);
   opacity: 1;
   transition: opacity var(--motion-duration-md) var(--motion-ease-standard);
 }
@@ -456,28 +444,29 @@ video.slide__asset {
 .drawer-popup {
   pointer-events: auto;
   position: relative;
-  width: min(25rem, calc(100vw - 2 * var(--space-16)));
-  height: calc(100dvh - 2 * var(--space-16));
-  margin: var(--space-16);
+  width: min(29.6875rem, 92vw);
+  height: 100dvh;
   margin-right: auto;
-  background: var(--grey-000);
-  border: 0.5px solid var(--grey-alpha-100);
-  border-radius: 1.5rem;
-  box-shadow: 0 24px 64px oklch(0% 0 0 / 0.18);
-  overflow: hidden;
+  background: var(--panel);
+  box-shadow: 12px 0 32px rgb(0 0 0 / 0.14);
   transform: translateX(var(--drawer-swipe-movement-x, 0px));
   transition: transform var(--motion-sheet-enter-duration) var(--motion-spring-smooth);
 }
 
 .drawer-popup[data-starting-style],
 .drawer-popup[data-ending-style] {
-  transform: translateX(
-    calc(-100% - var(--space-48) + var(--drawer-swipe-movement-x, 0px))
-  );
+  transform: translateX(calc(-100% + var(--drawer-swipe-movement-x, 0px)));
 }
 
 .drawer-popup[data-swiping] {
   transition: none;
+}
+
+/* The portal is keepMounted so the persistent trigger stays mounted;
+   hide popup/backdrop while closed. */
+.drawer-popup[data-closed],
+.drawer-backdrop[data-closed] {
+  display: none;
 }
 
 .drawer-content {
@@ -485,132 +474,50 @@ video.slide__asset {
   flex-direction: column;
   height: 100%;
   min-height: 0;
-}
-
-.drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-24) var(--space-24) var(--space-08);
-}
-
-.drawer-title {
-  margin: 0;
-  font-size: var(--text-2xl);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-tight);
-  color: var(--grey-alpha-900);
-}
-
-.drawer-close {
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: none;
-  border-radius: 999px;
-  background: var(--grey-alpha-100);
-  color: var(--grey-900);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 0;
-  cursor: pointer;
-  transition:
-    background-color var(--motion-duration-sm) var(--motion-ease-standard),
-    transform 0.1s var(--motion-ease-standard);
-}
-
-.drawer-close:hover {
-  background: var(--grey-alpha-200);
-}
-
-.drawer-close:active {
-  transform: scale(var(--motion-scale-sm));
+  padding: var(--pad);
 }
 
 .toc-list {
   list-style: none;
-  margin: 0;
-  padding: var(--space-08) var(--space-16) var(--space-24);
+  margin: calc(var(--btn-size) + 1.8125rem) 0 0;
+  padding: 0;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
 }
 
 .toc-item {
-  position: relative;
-  width: 100%;
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-16);
+  font: inherit;
+  font-size: var(--text-body-m);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.5;
+  letter-spacing: -0.1px;
   text-align: left;
-  padding: 0.8rem 1rem;
+  padding: 0;
   border: none;
-  border-radius: 1rem;
   background: transparent;
-  color: var(--grey-alpha-700);
+  color: var(--muted);
   cursor: pointer;
-  transition: background-color var(--motion-duration-sm) var(--motion-ease-standard);
+  transition: color var(--motion-duration-sm) var(--motion-ease-standard);
 }
 
 .toc-item:hover {
-  background: var(--grey-alpha-100);
+  color: var(--ink);
 }
 
 .toc-item.is-active {
-  background: var(--grey-alpha-100);
-  color: var(--grey-900);
-}
-
-.toc-item.is-active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 20%;
-  bottom: 20%;
-  width: 3px;
-  border-radius: 999px;
-  background: var(--accent);
-}
-
-.toc-item__num {
-  min-width: 2ch;
-  font-size: 0.85rem;
-  font-weight: var(--font-weight-medium);
-  font-variant-numeric: tabular-nums;
-  color: var(--grey-500);
-}
-
-.toc-item.is-active .toc-item__num {
-  color: var(--accent-dark);
-  font-weight: var(--font-weight-semibold);
-}
-
-.toc-item__title {
-  font-size: 1.05rem;
-  font-weight: var(--font-weight-medium);
-  line-height: 1.35;
-}
-
-.toc-item.is-active .toc-item__title {
-  font-weight: var(--font-weight-semibold);
-}
-
-.drawer-foot {
-  margin: 0;
-  padding: var(--space-12) var(--space-24) var(--space-16);
-  border-top: 1px solid var(--grey-alpha-100);
-  font-size: 0.85rem;
-  color: var(--grey-500);
-  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
 /* ---------- Tooltip ---------- */
 
 .deck-tooltip {
-  background: var(--grey-900);
-  color: var(--grey-000);
+  background: var(--ink);
+  color: #fff;
   font-size: 0.875rem;
   font-weight: var(--font-weight-medium);
   line-height: 1.3;
@@ -629,63 +536,36 @@ video.slide__asset {
 }
 
 .deck-tooltip__arrow {
-  fill: var(--grey-900);
+  fill: var(--ink);
 }
 
 /* ---------- Mobile ---------- */
 
 @media (width < 43.75rem) {
   :root {
-    --stage-margin: var(--space-12);
-    --home-radius: 1.25rem;
-    --header-h: 4rem;
-    --footer-h: 4.25rem;
-  }
-
-  .deck-header {
-    padding-inline: var(--space-16);
-  }
-
-  .deck-footer {
-    padding: var(--space-12) var(--space-16);
-    gap: var(--space-12);
-  }
-
-  .deck-nav-btn {
-    width: 2.75rem;
-    height: 2.75rem;
+    --progress-h: 0.75rem;
   }
 
   .slide__grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, auto) minmax(0, 1fr);
     gap: var(--space-24);
-    padding:
-      calc(var(--header-h) + var(--space-08))
-      var(--space-24)
-      calc(var(--footer-h) + var(--space-08));
   }
 
   .slide--no-asset .slide__grid {
     grid-template-rows: minmax(0, 1fr);
   }
 
+  .slide__text {
+    margin-top: calc(var(--btn-size) + var(--space-24));
+  }
+
   .slide__title {
-    font-size: var(--text-3xl);
-    line-height: var(--leading-3xl);
     margin-bottom: var(--space-16);
   }
 
-  .slide__rich {
-    font-size: var(--text-body-m);
-  }
-
-  .slide__media {
-    border-radius: 1rem;
-  }
-
   .drawer-popup {
-    border-radius: 1.25rem;
+    width: min(29.6875rem, 88vw);
   }
 }
 
@@ -694,13 +574,10 @@ video.slide__asset {
     scroll-behavior: auto;
   }
 
-  html[data-deck] .slide[data-active] {
-    animation: none;
-  }
-
   .deck-progress__indicator,
   .deck-nav-btn,
-  .deck-menu-btn {
+  .deck-menu-btn,
+  .menu-icon__layer {
     transition-duration: 0.01ms;
   }
 }
@@ -715,9 +592,6 @@ video.slide__asset {
 
   .stage {
     height: auto;
-    margin: 0;
-    border: none;
-    border-radius: 0;
     overflow: visible;
   }
 
@@ -727,11 +601,11 @@ video.slide__asset {
   }
 
   html[data-deck] .slide {
+    position: relative;
     display: block;
   }
 
   .slide {
-    height: auto;
     min-height: 0;
     break-after: page;
     border-bottom: none;

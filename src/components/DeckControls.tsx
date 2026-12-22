@@ -3,6 +3,11 @@ import { Button } from '@base-ui/react/button';
 import { Drawer } from '@base-ui/react/drawer';
 import { Progress } from '@base-ui/react/progress';
 import { Tooltip } from '@base-ui/react/tooltip';
+const iconBase = `${import.meta.env.BASE_URL}icons/`;
+const menuOpenUrl = `${iconBase}menu-open.svg`;
+const closeUrl = `${iconBase}close.svg`;
+const chevronBackwardUrl = `${iconBase}chevron-backward.svg`;
+const chevronRightUrl = `${iconBase}chevron-right.svg`;
 
 export interface SlideMeta {
   slug: string;
@@ -13,96 +18,67 @@ interface Props {
   slides: SlideMeta[];
 }
 
-const pad = (n: number) => String(n).padStart(2, '0');
-
-function ListIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <path
-        d="M8.5 7h11M8.5 12h11M8.5 17h11"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <circle cx="4.4" cy="7" r="1.3" fill="currentColor" />
-      <circle cx="4.4" cy="12" r="1.3" fill="currentColor" />
-      <circle cx="4.4" cy="17" r="1.3" fill="currentColor" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <path
-        d="M6 6l12 12M18 6L6 18"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function ChevronLeft() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <path
-        d="M14.5 5.5 8 12l6.5 6.5"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ChevronRight() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <path
-        d="M9.5 5.5 16 12l-6.5 6.5"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function indexFromHash(slides: SlideMeta[]): number {
   const slug = decodeURIComponent(location.hash.replace(/^#\/?/, '').split(/[?#]/)[0] ?? '');
   const found = slides.findIndex((s) => s.slug === slug);
   return found >= 0 ? found : 0;
 }
 
+type AnimEl = HTMLElement & { deckTransition?: object };
+
+const PUSH_DURATION = 480;
+const PUSH_EASING = 'cubic-bezier(0.2, 0, 0, 1)';
+
 export default function DeckControls({ slides }: Props) {
   const total = slides.length;
   const [index, setIndex] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const indexRef = useRef(0);
+  const directionRef = useRef(0);
+  const settledIndexRef = useRef(0);
   const tocListRef = useRef<HTMLOListElement | null>(null);
   const firstSyncRef = useRef(true);
 
-  const clampIndex = useCallback((value: number) => Math.max(0, Math.min(total - 1, value)), [total]);
+  const clampIndex = useCallback(
+    (value: number) => Math.max(0, Math.min(total - 1, value)),
+    [total],
+  );
 
   const goTo = useCallback(
     (next: number) => {
       const target = clampIndex(next);
+      directionRef.current = Math.sign(target - indexRef.current);
       indexRef.current = target;
       setIndex(target);
     },
     [clampIndex],
   );
 
-  /** Reflects state onto the server-rendered slides: visibility + video play/pause. */
+  /**
+   * Reflects state onto the server-rendered slides: visibility, video
+   * play/pause, and a directional push transition (WAAPI) when moving
+   * between slides — the outgoing slide is pushed off-screen while the
+   * incoming one follows it in, like adjacent panels on a rail.
+   */
   const syncDom = useCallback((active: number) => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-slide]'));
+    const direction = directionRef.current;
+    directionRef.current = 0;
+    const previous = settledIndexRef.current;
+    settledIndexRef.current = active;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canAnimate =
+      direction !== 0 &&
+      previous !== active &&
+      !reduceMotion &&
+      typeof Element.prototype.animate === 'function';
+
     sections.forEach((section, i) => {
+      section.getAnimations().forEach((animation) => animation.cancel());
       if (i === active) section.setAttribute('data-active', '');
       else section.removeAttribute('data-active');
+      if (i !== active && i !== previous) section.removeAttribute('data-leaving');
 
       const video = section.querySelector<HTMLVideoElement>('video');
       if (!video) return;
@@ -124,6 +100,52 @@ export default function DeckControls({ slides }: Props) {
       }
     });
     document.documentElement.dataset.slideIndex = String(active);
+
+    if (!canAnimate) {
+      sections.forEach((section, i) => {
+        if (i !== active) section.removeAttribute('data-leaving');
+        section.style.zIndex = '';
+      });
+      return;
+    }
+
+    const prevEl = sections[previous];
+    const nextEl = sections[active];
+    if (!prevEl || !nextEl) return;
+
+    prevEl.setAttribute('data-leaving', '');
+    prevEl.style.zIndex = '1';
+    nextEl.style.zIndex = '2';
+
+    const token = {};
+    (prevEl as AnimEl).deckTransition = token;
+    (nextEl as AnimEl).deckTransition = token;
+
+    const outDistance = direction > 0 ? '-100%' : '100%';
+    const inFrom = direction > 0 ? '100%' : '-100%';
+    const outAnim = prevEl.animate(
+      [{ transform: 'translateX(0)' }, { transform: `translateX(${outDistance})` }],
+      { duration: PUSH_DURATION, easing: PUSH_EASING, fill: 'forwards' },
+    );
+    const inAnim = nextEl.animate(
+      [{ transform: `translateX(${inFrom})` }, { transform: 'translateX(0)' }],
+      { duration: PUSH_DURATION, easing: PUSH_EASING, fill: 'backwards' },
+    );
+
+    const cleanup = () => {
+      const prev = prevEl as AnimEl;
+      const next = nextEl as AnimEl;
+      if (prev.deckTransition !== token) return;
+      prev.deckTransition = undefined;
+      next.deckTransition = undefined;
+      prevEl.removeAttribute('data-leaving');
+      prevEl.style.zIndex = '';
+      nextEl.style.zIndex = '';
+      outAnim.cancel();
+      inAnim.cancel();
+    };
+    outAnim.onfinish = cleanup;
+    window.setTimeout(cleanup, PUSH_DURATION + 150);
   }, []);
 
   // Initial slide comes from the pre-paint boot script / URL hash; then
@@ -167,7 +189,7 @@ export default function DeckControls({ slides }: Props) {
   // modifier is held, or when focus is in a video/form control.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (drawerOpen || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (drawerOpen || event.metaKey || event.altKey || event.ctrlKey) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest('video, input, textarea, select, [contenteditable="true"]')) return;
 
@@ -254,27 +276,49 @@ export default function DeckControls({ slides }: Props) {
 
   return (
     <>
-      <Drawer.Root open={drawerOpen} onOpenChange={setDrawerOpen} swipeDirection="right">
-        <header className="deck-chrome deck-header">
-          <Drawer.Trigger className="deck-menu-btn" aria-label="Open table of contents">
-            <ListIcon />
-            <span>Menu</span>
-          </Drawer.Trigger>
-        </header>
+      <Drawer.Root
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        swipeDirection="right"
+        modal={false}
+      >
+        {/*
+          Non-modal drawer, so the trigger stays a real clickable button
+          (not aria-hidden) fixed above the panel; its icon morphs
+          menu_open <-> close via [data-popup-open] (see global.css).
+        */}
+        <Drawer.Trigger
+          className="deck-menu-btn deck-chrome"
+          aria-label={drawerOpen ? 'Close table of contents' : 'Open table of contents'}
+        >
+          <span className="menu-icon" aria-hidden="true">
+            <img
+              className="menu-icon__layer menu-icon__layer--open"
+              src={menuOpenUrl}
+              alt=""
+              width={32}
+              height={32}
+              draggable={false}
+            />
+            <img
+              className="menu-icon__layer menu-icon__layer--close"
+              src={closeUrl}
+              alt=""
+              width={32}
+              height={32}
+              draggable={false}
+            />
+          </span>
+        </Drawer.Trigger>
 
         <Drawer.Portal>
           <Drawer.Backdrop className="drawer-backdrop" />
           <Drawer.Viewport className="drawer-viewport">
             <Drawer.Popup className="drawer-popup">
               <Drawer.Content className="drawer-content">
-                <div className="drawer-head">
-                  <Drawer.Title className="drawer-title">Slides</Drawer.Title>
-                  <Drawer.Close className="drawer-close" aria-label="Close table of contents">
-                    <CloseIcon />
-                  </Drawer.Close>
-                </div>
+                <Drawer.Title className="sr-only">Table of contents</Drawer.Title>
                 <Drawer.Description className="sr-only">
-                  Table of contents. Choose a slide to jump to it.
+                  Choose a slide to jump to it.
                 </Drawer.Description>
                 <ol className="toc-list" ref={tocListRef}>
                   {slides.map((slide, i) => (
@@ -288,15 +332,11 @@ export default function DeckControls({ slides }: Props) {
                           setDrawerOpen(false);
                         }}
                       >
-                        <span className="toc-item__num">{pad(i + 1)}</span>
-                        <span className="toc-item__title">{slide.title}</span>
+                        {slide.title}
                       </Button>
                     </li>
                   ))}
                 </ol>
-                <p className="drawer-foot" aria-hidden="true">
-                  {pad(index + 1)} / {pad(total)}
-                </p>
               </Drawer.Content>
             </Drawer.Popup>
           </Drawer.Viewport>
@@ -316,10 +356,6 @@ export default function DeckControls({ slides }: Props) {
             </Progress.Track>
           </Progress.Root>
 
-          <span className="deck-counter" aria-hidden="true">
-            {pad(index + 1)} / {pad(total)}
-          </span>
-
           <div className="deck-nav">
             <Tooltip.Root>
               <Tooltip.Trigger
@@ -331,7 +367,13 @@ export default function DeckControls({ slides }: Props) {
                     disabled={!canPrev}
                     onClick={() => goTo(index - 1)}
                   >
-                    <ChevronLeft />
+                    <img
+                      src={chevronBackwardUrl}
+                      alt=""
+                      width={32}
+                      height={32}
+                      draggable={false}
+                    />
                   </Button>
                 }
               />
@@ -355,7 +397,13 @@ export default function DeckControls({ slides }: Props) {
                     disabled={!canNext}
                     onClick={() => goTo(index + 1)}
                   >
-                    <ChevronRight />
+                    <img
+                      src={chevronRightUrl}
+                      alt=""
+                      width={32}
+                      height={32}
+                      draggable={false}
+                    />
                   </Button>
                 }
               />
