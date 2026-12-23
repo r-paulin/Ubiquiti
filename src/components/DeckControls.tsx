@@ -3,6 +3,7 @@ import { Button } from '@base-ui/react/button';
 import { Drawer } from '@base-ui/react/drawer';
 import { Progress } from '@base-ui/react/progress';
 import { Tooltip } from '@base-ui/react/tooltip';
+import { bind, glass, setTheme } from '@anaarsonist/ruido';
 const iconBase = `${import.meta.env.BASE_URL}icons/`;
 const menuOpenUrl = `${iconBase}menu-open.svg`;
 const closeUrl = `${iconBase}close.svg`;
@@ -255,6 +256,14 @@ export default function DeckControls({ slides }: Props) {
     }
   }, [index]);
 
+  // Glass tap sounds on any button tap. bind() delegates at the document
+  // root, so dynamically mounted TOC items are covered too; ruido skips
+  // disabled buttons itself.
+  useEffect(() => {
+    setTheme(glass);
+    return bind();
+  }, []);
+
   // Centre the active TOC item when the drawer opens (40+ items scroll).
   useEffect(() => {
     if (!drawerOpen) return;
@@ -289,6 +298,8 @@ export default function DeckControls({ slides }: Props) {
         */}
         <Drawer.Trigger
           className="deck-menu-btn deck-chrome"
+          data-ruido="tap"
+          data-ruido-on="press"
           aria-label={drawerOpen ? 'Close table of contents' : 'Open table of contents'}
         >
           <span className="menu-icon" aria-hidden="true">
@@ -325,6 +336,8 @@ export default function DeckControls({ slides }: Props) {
                     <li key={slide.slug}>
                       <Button
                         type="button"
+                        data-ruido="tap"
+                        data-ruido-on="press"
                         className={`toc-item${i === index ? ' is-active' : ''}`}
                         aria-current={i === index ? 'true' : undefined}
                         onClick={() => {
@@ -362,6 +375,8 @@ export default function DeckControls({ slides }: Props) {
                 render={
                   <Button
                     type="button"
+                    data-ruido="tap"
+                    data-ruido-on="press"
                     className="deck-nav-btn"
                     aria-label="Previous slide"
                     disabled={!canPrev}
@@ -392,6 +407,8 @@ export default function DeckControls({ slides }: Props) {
                 render={
                   <Button
                     type="button"
+                    data-ruido="tap"
+                    data-ruido-on="press"
                     className="deck-nav-btn"
                     aria-label="Next slide"
                     disabled={!canNext}
