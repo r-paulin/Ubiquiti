@@ -3,7 +3,38 @@ import { Button } from '@base-ui/react/button';
 import { Drawer } from '@base-ui/react/drawer';
 import { Progress } from '@base-ui/react/progress';
 import { Tooltip } from '@base-ui/react/tooltip';
-import { bind, glass, setTheme } from '@anaarsonist/ruido';
+import { bind, defineTheme, glass, setTheme } from '@anaarsonist/ruido';
+import { room } from '@anaarsonist/ruido/effects';
+import { knock, struck, tone } from '@anaarsonist/ruido/layers';
+
+// The "felt" soundpack (ruido.ana.sh/soundpacks) ships only as a website
+// playground definition, so its tap cue is reproduced here verbatim.
+// Buttons play it at subtle emphasis, where the from:"normal"/"strong"
+// layers drop out and only the struck-marimba hit remains.
+const feltTap = defineTheme({
+  name: 'felt-tap',
+  extends: glass,
+  space: room({ decay: 0.7, predelay: 0.012, damping: 0.7, tone: 2600, mix: 0.12 }),
+  cues: {
+    tap: {
+      gain: 0.99,
+      vary: { pitch: 0.01, level: 0.1 },
+      layers: [
+        struck({
+          frequency: 698.46,
+          material: 'marimba',
+          attack: 0.006,
+          decay: 0.16,
+          peak: 0.1,
+          hardness: 700,
+          contact: 0.03,
+        }),
+        tone({ frequency: 349.23, attack: 0.008, decay: 0.12, peak: 0.05, from: 'normal' }),
+        knock(175, { attack: 0.004, decay: 0.05, peak: 0.12, from: 'strong' }),
+      ],
+    },
+  },
+});
 const iconBase = `${import.meta.env.BASE_URL}icons/`;
 const menuOpenUrl = `${iconBase}menu-open.svg`;
 const closeUrl = `${iconBase}close.svg`;
@@ -256,11 +287,11 @@ export default function DeckControls({ slides }: Props) {
     }
   }, [index]);
 
-  // Glass tap sounds on any button tap. bind() delegates at the document
-  // root, so dynamically mounted TOC items are covered too; ruido skips
-  // disabled buttons itself.
+  // Felt tap sounds (subtle) on any button tap. bind() delegates at the
+  // document root, so dynamically mounted TOC items are covered too;
+  // ruido skips disabled buttons itself.
   useEffect(() => {
-    setTheme(glass);
+    setTheme(feltTap);
     return bind();
   }, []);
 
@@ -300,6 +331,7 @@ export default function DeckControls({ slides }: Props) {
           className="deck-menu-btn deck-chrome"
           data-ruido="tap"
           data-ruido-on="press"
+          data-ruido-emphasis="subtle"
           aria-label={drawerOpen ? 'Close table of contents' : 'Open table of contents'}
         >
           <span className="menu-icon" aria-hidden="true">
@@ -338,6 +370,7 @@ export default function DeckControls({ slides }: Props) {
                         type="button"
                         data-ruido="tap"
                         data-ruido-on="press"
+                        data-ruido-emphasis="subtle"
                         className={`toc-item${i === index ? ' is-active' : ''}`}
                         aria-current={i === index ? 'true' : undefined}
                         onClick={() => {
@@ -377,6 +410,7 @@ export default function DeckControls({ slides }: Props) {
                     type="button"
                     data-ruido="tap"
                     data-ruido-on="press"
+                    data-ruido-emphasis="subtle"
                     className="deck-nav-btn"
                     aria-label="Previous slide"
                     disabled={!canPrev}
@@ -409,6 +443,7 @@ export default function DeckControls({ slides }: Props) {
                     type="button"
                     data-ruido="tap"
                     data-ruido-on="press"
+                    data-ruido-emphasis="subtle"
                     className="deck-nav-btn"
                     aria-label="Next slide"
                     disabled={!canNext}
