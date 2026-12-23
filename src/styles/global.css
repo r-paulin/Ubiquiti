@@ -154,11 +154,11 @@ html:not([data-deck]) .slide {
   text-wrap: balance;
 }
 
-/* Rich slide body (Markdown) — Allo Medium 18px/1.5, #494949 */
+/* Rich slide body (Markdown) — Allo Regular 18px/1.5, #494949 */
 .slide__rich {
   color: var(--body-ink);
   font-size: var(--text-body-m);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   line-height: 1.5;
   letter-spacing: -0.1px;
   overflow-wrap: anywhere;
@@ -174,7 +174,7 @@ html:not([data-deck]) .slide {
 
 .slide__rich strong {
   color: var(--ink);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .slide__rich a {
